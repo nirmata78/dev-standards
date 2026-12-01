@@ -3,7 +3,7 @@
 [![validate](https://github.com/nirmata78/dev-standards/actions/workflows/validate.yml/badge.svg)](https://github.com/nirmata78/dev-standards/actions/workflows/validate.yml)
 [![pages](https://github.com/nirmata78/dev-standards/actions/workflows/pages.yml/badge.svg)](https://github.com/nirmata78/dev-standards/actions/workflows/pages.yml)
 [![docs](https://img.shields.io/badge/docs-nirmata78.github.io-blue)](https://nirmata78.github.io/dev-standards/)
-[![plugins](https://img.shields.io/badge/plugins-2-informational)](https://nirmata78.github.io/dev-standards/#plugins)
+[![plugins](https://img.shields.io/badge/plugins-3-informational)](https://nirmata78.github.io/dev-standards/#plugins)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A Claude Code plugin marketplace for AI-managed repositories, plus the
@@ -57,6 +57,7 @@ Append `#<ref>` to a git URL to pin a branch or tag.
 | Plugin | Version | Description |
 |---|---|---|
 | [pragmatic-codewiki](plugins/pragmatic-codewiki) | 0.1.0 | Deferred documentation sync at pull request boundaries, with ownership tiers that keep human decisions from being overwritten by code state. |
+| [c4-diagrams](plugins/c4-diagrams) | 0.1.0 | Deterministic C4 architecture-as-code diagrams from one `workspace.dsl` and `views.json` grid spec, rendered to SVGs in pure Python stdlib with zero runtime dependencies. |
 | [example-plugin](plugins/example-plugin) | 0.1.0 | Reference plugin demonstrating the expected layout. Copy it to start a real plugin, or delete it. |
 
 `example-plugin` is a placeholder that proves the structure loads. It can be

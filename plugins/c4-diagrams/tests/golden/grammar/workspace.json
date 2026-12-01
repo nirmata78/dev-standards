@@ -1,0 +1,538 @@
+{
+  "model": {
+    "people": [
+      {
+        "id": "1",
+        "name": "User",
+        "description": "Says \"hello\".",
+        "technology": "",
+        "tags": "Element,Person,Vip",
+        "identifier": "user",
+        "relationships": [
+          {
+            "id": "18",
+            "sourceId": "1",
+            "destinationId": "6",
+            "description": "Uses",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          },
+          {
+            "id": "22",
+            "sourceId": "1",
+            "destinationId": "10",
+            "description": "Calls",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          },
+          {
+            "id": "23",
+            "sourceId": "1",
+            "destinationId": "10",
+            "description": "Also calls",
+            "technology": "gRPC",
+            "tags": "Relationship"
+          },
+          {
+            "id": "25",
+            "sourceId": "1",
+            "destinationId": "11",
+            "description": "Requests",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "name": "Operator",
+        "description": "Runs it.",
+        "technology": "",
+        "tags": "Element,Person,Internal,OnCall",
+        "identifier": "ops",
+        "relationships": [
+          {
+            "id": "19",
+            "sourceId": "2",
+            "destinationId": "6",
+            "description": "Operates",
+            "technology": "",
+            "tags": "Relationship"
+          },
+          {
+            "id": "30",
+            "sourceId": "2",
+            "destinationId": "16",
+            "description": "Reruns",
+            "technology": "",
+            "tags": "Relationship"
+          }
+        ]
+      }
+    ],
+    "softwareSystems": [
+      {
+        "id": "3",
+        "name": "Partner",
+        "description": "An outside system.",
+        "technology": "",
+        "tags": "Element,Software System,External",
+        "identifier": "ext",
+        "relationships": [
+          {
+            "id": "21",
+            "sourceId": "3",
+            "destinationId": "5",
+            "description": "Syncs",
+            "technology": "",
+            "tags": "Relationship"
+          },
+          {
+            "id": "31",
+            "sourceId": "3",
+            "destinationId": "5",
+            "description": "",
+            "technology": "",
+            "tags": "Relationship"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Unconnected",
+        "description": "",
+        "technology": "",
+        "tags": "Element,Software System",
+        "identifier": "far"
+      },
+      {
+        "id": "5",
+        "name": "Idle neighbour of a component",
+        "description": "",
+        "technology": "",
+        "tags": "Element,Software System",
+        "identifier": "idle"
+      },
+      {
+        "id": "6",
+        "name": "Shop",
+        "description": "Sells things.",
+        "technology": "",
+        "tags": "Element,Software System",
+        "identifier": "sys",
+        "containers": [
+          {
+            "id": "7",
+            "name": "Store",
+            "description": "Rows.",
+            "technology": "PostgreSQL",
+            "tags": "Element,Container,Database,Primary",
+            "identifier": "sys.db"
+          },
+          {
+            "id": "8",
+            "name": "Bus",
+            "description": "",
+            "technology": "Kafka",
+            "tags": "Element,Container,Queue",
+            "identifier": "sys.bus",
+            "relationships": [
+              {
+                "id": "9",
+                "sourceId": "8",
+                "destinationId": "3",
+                "description": "Forwards",
+                "technology": "",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "name": "API",
+            "description": "Serves.",
+            "technology": "Go",
+            "tags": "Element,Container,App",
+            "identifier": "sys.api",
+            "components": [
+              {
+                "id": "11",
+                "name": "Handler",
+                "description": "Handles.",
+                "technology": "Go",
+                "tags": "Element,Component",
+                "identifier": "sys.api.h",
+                "relationships": [
+                  {
+                    "id": "26",
+                    "sourceId": "11",
+                    "destinationId": "12",
+                    "description": "Uses",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "27",
+                    "sourceId": "11",
+                    "destinationId": "3",
+                    "description": "Charges",
+                    "technology": "HTTPS",
+                    "tags": "Relationship,Alternate"
+                  },
+                  {
+                    "id": "28",
+                    "sourceId": "11",
+                    "destinationId": "16",
+                    "description": "Triggers",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "29",
+                    "sourceId": "11",
+                    "destinationId": "15",
+                    "description": "Schedules",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "12",
+                "name": "Repository",
+                "description": "Reads and writes.",
+                "technology": "Go",
+                "tags": "Element,Component",
+                "identifier": "sys.api.r",
+                "relationships": [
+                  {
+                    "id": "13",
+                    "sourceId": "12",
+                    "destinationId": "7",
+                    "description": "Reads",
+                    "technology": "SQL",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "14",
+                    "sourceId": "12",
+                    "destinationId": "8",
+                    "description": "Publishes",
+                    "technology": "Kafka",
+                    "tags": "Relationship,Async,Alternate"
+                  }
+                ]
+              }
+            ],
+            "relationships": [
+              {
+                "id": "24",
+                "sourceId": "10",
+                "destinationId": "7",
+                "description": "Writes",
+                "technology": "SQL",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "15",
+            "name": "Job",
+            "description": "Nightly.",
+            "technology": "Go",
+            "tags": "Element,Container",
+            "identifier": "sys.job",
+            "components": [
+              {
+                "id": "16",
+                "name": "Step",
+                "description": "One step.",
+                "technology": "",
+                "tags": "Element,Component",
+                "identifier": "sys.job.step"
+              }
+            ]
+          },
+          {
+            "id": "17",
+            "name": "Lone",
+            "description": "No relationships.",
+            "technology": "",
+            "tags": "Element,Container",
+            "identifier": "sys.lone"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "20",
+            "sourceId": "6",
+            "destinationId": "3",
+            "description": "Calls",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          }
+        ]
+      }
+    ]
+  },
+  "views": {
+    "systemContextViews": [
+      {
+        "key": "ctx",
+        "softwareSystemId": "6",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "6"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "18"
+          },
+          {
+            "id": "19"
+          },
+          {
+            "id": "20"
+          }
+        ]
+      }
+    ],
+    "containerViews": [
+      {
+        "key": "cont-all",
+        "softwareSystemId": "6",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "10"
+          },
+          {
+            "id": "15"
+          },
+          {
+            "id": "17"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "22"
+          },
+          {
+            "id": "23"
+          },
+          {
+            "id": "24"
+          },
+          {
+            "id": "9"
+          }
+        ]
+      },
+      {
+        "key": "cont-trim",
+        "softwareSystemId": "6",
+        "automaticLayout": {
+          "rankDirection": "TopBottom"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "10"
+          },
+          {
+            "id": "15"
+          },
+          {
+            "id": "17"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "22"
+          },
+          {
+            "id": "23"
+          },
+          {
+            "id": "24"
+          },
+          {
+            "id": "9"
+          }
+        ]
+      },
+      {
+        "key": "cont-order",
+        "softwareSystemId": "6",
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "10"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "22"
+          },
+          {
+            "id": "23"
+          },
+          {
+            "id": "24"
+          },
+          {
+            "id": "9"
+          }
+        ]
+      }
+    ],
+    "componentViews": [
+      {
+        "key": "comp-all",
+        "containerId": "10",
+        "automaticLayout": {
+          "rankDirection": "RightLeft"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "11"
+          },
+          {
+            "id": "12"
+          },
+          {
+            "id": "15"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "13"
+          },
+          {
+            "id": "14"
+          },
+          {
+            "id": "25"
+          },
+          {
+            "id": "26"
+          },
+          {
+            "id": "27"
+          },
+          {
+            "id": "29"
+          },
+          {
+            "id": "9"
+          }
+        ]
+      },
+      {
+        "key": "comp-pick",
+        "containerId": "10",
+        "automaticLayout": {
+          "rankDirection": "BottomTop"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "11"
+          },
+          {
+            "id": "12"
+          },
+          {
+            "id": "16"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "13"
+          },
+          {
+            "id": "25"
+          },
+          {
+            "id": "26"
+          },
+          {
+            "id": "27"
+          },
+          {
+            "id": "28"
+          }
+        ]
+      }
+    ]
+  }
+}

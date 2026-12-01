@@ -40,6 +40,7 @@ Agents should read that file rather than scanning the repository.
 | Plugin | Version | Description |
 |---|---|---|
 | [pragmatic-codewiki](plugins/pragmatic-codewiki.md) | 0.1.0 | Deferred documentation sync at pull request boundaries, with ownership tiers that keep human decisions from being overwritten by code state. |
+| [c4-diagrams](plugins/c4-diagrams.md) | 0.1.0 | Deterministic C4 architecture-as-code diagrams from one `workspace.dsl` and `views.json` grid spec, rendered to SVGs in pure Python stdlib with zero runtime dependencies. |
 | [example-plugin](plugins/example-plugin.md) | 0.1.0 | Reference plugin demonstrating the expected layout. Copy it to start a real plugin, or delete it. |
 
 `example-plugin` is a placeholder that exists to prove the structure loads. It

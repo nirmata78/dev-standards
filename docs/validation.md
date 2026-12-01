@@ -4,7 +4,7 @@ title: Validation
 
 # Validation
 
-Every push and pull request to `main` runs three checks. All three run locally
+Every push and pull request to `main` runs four checks. All four run locally
 with the same commands.
 
 ## 1. Structure and documentation
@@ -47,6 +47,15 @@ this repository depends on.
 
 Every `.json` file must parse. This runs first so a broken file produces a
 clear error rather than a confusing downstream failure.
+
+## 4. Plugin unit tests
+
+Plugins that include executable scripts ship stdlib `unittest` suites under
+`plugins/<name>/tests/`, executed automatically in CI on bare `python3`:
+
+```bash
+python3 -m unittest discover -s plugins/<name>/tests -v
+```
 
 ## Running everything
 
