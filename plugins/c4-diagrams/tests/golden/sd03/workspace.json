@@ -1,0 +1,879 @@
+{
+  "model": {
+    "people": [
+      {
+        "id": "2",
+        "name": "Advertiser",
+        "description": "Watches campaigns; is billed.",
+        "technology": "",
+        "tags": "Element,Person",
+        "identifier": "adv",
+        "relationships": [
+          {
+            "id": "30",
+            "sourceId": "2",
+            "destinationId": "5",
+            "description": "Reads dashboards and bills",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          },
+          {
+            "id": "40",
+            "sourceId": "2",
+            "destinationId": "28",
+            "description": "Dashboards",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          }
+        ]
+      }
+    ],
+    "softwareSystems": [
+      {
+        "id": "1",
+        "name": "Ad clients",
+        "description": "SDKs, browsers, ad servers.",
+        "technology": "",
+        "tags": "Element,Software System,External",
+        "identifier": "cli",
+        "relationships": [
+          {
+            "id": "29",
+            "sourceId": "1",
+            "destinationId": "5",
+            "description": "Sends events, batched",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          },
+          {
+            "id": "33",
+            "sourceId": "1",
+            "destinationId": "6",
+            "description": "POST /v1/events",
+            "technology": "HTTPS",
+            "tags": "Relationship"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "name": "Fraud system",
+        "description": "Flags invalid traffic.",
+        "technology": "",
+        "tags": "Element,Software System,External",
+        "identifier": "fraud",
+        "relationships": [
+          {
+            "id": "31",
+            "sourceId": "3",
+            "destinationId": "5",
+            "description": "Invalidates events, late",
+            "technology": "Kafka topic",
+            "tags": "Relationship"
+          },
+          {
+            "id": "43",
+            "sourceId": "3",
+            "destinationId": "18",
+            "description": "Invalidations",
+            "technology": "Kafka topic",
+            "tags": "Relationship"
+          },
+          {
+            "id": "57",
+            "sourceId": "3",
+            "destinationId": "22",
+            "description": "Invalid IDs",
+            "technology": "",
+            "tags": "Relationship"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Invoicing",
+        "description": "Bills final hours.",
+        "technology": "",
+        "tags": "Element,Software System,External",
+        "identifier": "invo",
+        "relationships": [
+          {
+            "id": "32",
+            "sourceId": "4",
+            "destinationId": "5",
+            "description": "Reads final hours",
+            "technology": "Batch, daily",
+            "tags": "Relationship"
+          },
+          {
+            "id": "62",
+            "sourceId": "4",
+            "destinationId": "25",
+            "description": "Pulls adjustments",
+            "technology": "",
+            "tags": "Relationship"
+          }
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Ad event counting",
+        "description": "Live counts; exact hourly totals.",
+        "technology": "",
+        "tags": "Element,Software System",
+        "identifier": "ac",
+        "containers": [
+          {
+            "id": "6",
+            "name": "Collector",
+            "description": "Validate, stamp, append.",
+            "technology": "Go",
+            "tags": "Element,Container,App",
+            "identifier": "ac.col",
+            "relationships": [
+              {
+                "id": "34",
+                "sourceId": "6",
+                "destinationId": "7",
+                "description": "Appends, acks=all",
+                "technology": "Kafka",
+                "tags": "Relationship"
+              },
+              {
+                "id": "44",
+                "sourceId": "6",
+                "destinationId": "16",
+                "description": "Inserts with dedup token",
+                "technology": "SQL",
+                "tags": "Relationship,Alternate"
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "name": "Event log",
+            "description": "The one copy: 1,024 partitions, by event ID.",
+            "technology": "Kafka",
+            "tags": "Element,Container,Queue",
+            "identifier": "ac.log"
+          },
+          {
+            "id": "8",
+            "name": "Live aggregator",
+            "description": "Dedup, combine, windows.",
+            "technology": "Flink",
+            "tags": "Element,Container,App",
+            "identifier": "ac.stream",
+            "components": [
+              {
+                "id": "9",
+                "name": "Kafka source",
+                "description": "Offsets in the checkpoint.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.src",
+                "relationships": [
+                  {
+                    "id": "45",
+                    "sourceId": "9",
+                    "destinationId": "7",
+                    "description": "Reads partitions",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "46",
+                    "sourceId": "9",
+                    "destinationId": "10",
+                    "description": "Events",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "10",
+                "name": "Time assigner",
+                "description": "Clamps time; watermarks.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.time",
+                "relationships": [
+                  {
+                    "id": "47",
+                    "sourceId": "10",
+                    "destinationId": "11",
+                    "description": "Keyed by ID",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "11",
+                "name": "Deduplicator",
+                "description": "Seen IDs in RocksDB, 10 min.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.dedup",
+                "relationships": [
+                  {
+                    "id": "48",
+                    "sourceId": "11",
+                    "destinationId": "12",
+                    "description": "First copies",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "52",
+                    "sourceId": "11",
+                    "destinationId": "15",
+                    "description": "Snapshots state",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "12",
+                "name": "Combiner",
+                "description": "Partial sums every 1 s.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.comb",
+                "relationships": [
+                  {
+                    "id": "49",
+                    "sourceId": "12",
+                    "destinationId": "13",
+                    "description": "Partial sums",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "13",
+                "name": "Window counter",
+                "description": "Ad \u00d7 minute, early fires.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.win",
+                "relationships": [
+                  {
+                    "id": "50",
+                    "sourceId": "13",
+                    "destinationId": "14",
+                    "description": "Early, on time, late",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "14",
+                "name": "Store sink",
+                "description": "Versioned rows.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.stream.sink",
+                "relationships": [
+                  {
+                    "id": "51",
+                    "sourceId": "14",
+                    "destinationId": "16",
+                    "description": "Rows (ad, min, v)",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "15",
+                "name": "Checkpoints",
+                "description": "State + offsets, 30 s.",
+                "technology": "GCS",
+                "tags": "Element,Component,Bucket",
+                "identifier": "ac.stream.ckpt"
+              }
+            ],
+            "relationships": [
+              {
+                "id": "36",
+                "sourceId": "8",
+                "destinationId": "7",
+                "description": "Consumes",
+                "technology": "Kafka",
+                "tags": "Relationship"
+              },
+              {
+                "id": "37",
+                "sourceId": "8",
+                "destinationId": "16",
+                "description": "Upserts minute rows",
+                "technology": "SQL insert",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "16",
+            "name": "Live store",
+            "description": "Versioned minutes.",
+            "technology": "ClickHouse",
+            "tags": "Element,Container,Database",
+            "identifier": "ac.live"
+          },
+          {
+            "id": "17",
+            "name": "Event lake",
+            "description": "Parquet, by event hour.",
+            "technology": "Iceberg",
+            "tags": "Element,Container,Database",
+            "identifier": "ac.lake",
+            "relationships": [
+              {
+                "id": "35",
+                "sourceId": "17",
+                "destinationId": "7",
+                "description": "Loads files every 5 min",
+                "technology": "Kafka Connect",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "18",
+            "name": "Billing job",
+            "description": "Same code, exact, per hour.",
+            "technology": "Flink batch",
+            "tags": "Element,Container,App",
+            "identifier": "ac.batch",
+            "components": [
+              {
+                "id": "19",
+                "name": "Hour closer",
+                "description": "Closes at H + 48 h.",
+                "technology": "Scheduler",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.close",
+                "relationships": [
+                  {
+                    "id": "54",
+                    "sourceId": "19",
+                    "destinationId": "20",
+                    "description": "Manifest",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "20",
+                "name": "Reader",
+                "description": "Pinned hour H.",
+                "technology": "Iceberg",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.read",
+                "relationships": [
+                  {
+                    "id": "53",
+                    "sourceId": "20",
+                    "destinationId": "17",
+                    "description": "Reads hour H",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "55",
+                    "sourceId": "20",
+                    "destinationId": "21",
+                    "description": "Events",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "21",
+                "name": "Exact dedup",
+                "description": "First copy per ID.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.xdup",
+                "relationships": [
+                  {
+                    "id": "56",
+                    "sourceId": "21",
+                    "destinationId": "22",
+                    "description": "Unique events",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "22",
+                "name": "Invalid filter",
+                "description": "Pinned invalid list.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.filt",
+                "relationships": [
+                  {
+                    "id": "58",
+                    "sourceId": "22",
+                    "destinationId": "23",
+                    "description": "Valid events",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "23",
+                "name": "Price and sum",
+                "description": "Integer micros.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.price",
+                "relationships": [
+                  {
+                    "id": "59",
+                    "sourceId": "23",
+                    "destinationId": "24",
+                    "description": "Hour totals",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "24",
+                "name": "Writer",
+                "description": "Commits v + 1.",
+                "technology": "Iceberg",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.write",
+                "relationships": [
+                  {
+                    "id": "60",
+                    "sourceId": "24",
+                    "destinationId": "27",
+                    "description": "Version v+1",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "61",
+                    "sourceId": "24",
+                    "destinationId": "25",
+                    "description": "New version",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              },
+              {
+                "id": "25",
+                "name": "Adjuster",
+                "description": "New minus invoiced.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.adj"
+              },
+              {
+                "id": "26",
+                "name": "Reconciler",
+                "description": "Live vs final, hourly.",
+                "technology": "Flink",
+                "tags": "Element,Component",
+                "identifier": "ac.batch.recon",
+                "relationships": [
+                  {
+                    "id": "63",
+                    "sourceId": "26",
+                    "destinationId": "24",
+                    "description": "Final totals",
+                    "technology": "",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "64",
+                    "sourceId": "26",
+                    "destinationId": "16",
+                    "description": "Live totals, hour H",
+                    "technology": "",
+                    "tags": "Relationship"
+                  }
+                ]
+              }
+            ],
+            "relationships": [
+              {
+                "id": "38",
+                "sourceId": "18",
+                "destinationId": "17",
+                "description": "Reads hour H",
+                "technology": "",
+                "tags": "Relationship"
+              },
+              {
+                "id": "39",
+                "sourceId": "18",
+                "destinationId": "27",
+                "description": "Writes v+1",
+                "technology": "",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "27",
+            "name": "Billing tables",
+            "description": "Hour \u00d7 version.",
+            "technology": "Iceberg",
+            "tags": "Element,Container,Database",
+            "identifier": "ac.bill"
+          },
+          {
+            "id": "28",
+            "name": "Reporting API",
+            "description": "Live hours and final hours.",
+            "technology": "Go",
+            "tags": "Element,Container,App",
+            "identifier": "ac.api",
+            "relationships": [
+              {
+                "id": "41",
+                "sourceId": "28",
+                "destinationId": "16",
+                "description": "Open hours",
+                "technology": "SQL",
+                "tags": "Relationship"
+              },
+              {
+                "id": "42",
+                "sourceId": "28",
+                "destinationId": "27",
+                "description": "Final hours",
+                "technology": "SQL",
+                "tags": "Relationship"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "views": {
+    "systemContextViews": [
+      {
+        "key": "c4-context",
+        "softwareSystemId": "5",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          },
+          {
+            "id": "5"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "29"
+          },
+          {
+            "id": "30"
+          },
+          {
+            "id": "31"
+          },
+          {
+            "id": "32"
+          }
+        ]
+      }
+    ],
+    "containerViews": [
+      {
+        "key": "containers",
+        "softwareSystemId": "5",
+        "automaticLayout": {
+          "rankDirection": "TopBottom"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "6"
+          },
+          {
+            "id": "7"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "16"
+          },
+          {
+            "id": "17"
+          },
+          {
+            "id": "18"
+          },
+          {
+            "id": "27"
+          },
+          {
+            "id": "28"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "33"
+          },
+          {
+            "id": "34"
+          },
+          {
+            "id": "35"
+          },
+          {
+            "id": "36"
+          },
+          {
+            "id": "37"
+          },
+          {
+            "id": "38"
+          },
+          {
+            "id": "39"
+          },
+          {
+            "id": "40"
+          },
+          {
+            "id": "41"
+          },
+          {
+            "id": "42"
+          },
+          {
+            "id": "43"
+          }
+        ]
+      },
+      {
+        "key": "alt",
+        "softwareSystemId": "5",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "6"
+          },
+          {
+            "id": "16"
+          },
+          {
+            "id": "28"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "33"
+          },
+          {
+            "id": "40"
+          },
+          {
+            "id": "41"
+          },
+          {
+            "id": "44"
+          }
+        ]
+      }
+    ],
+    "componentViews": [
+      {
+        "key": "comp-stream",
+        "containerId": "8",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "7"
+          },
+          {
+            "id": "9"
+          },
+          {
+            "id": "10"
+          },
+          {
+            "id": "11"
+          },
+          {
+            "id": "12"
+          },
+          {
+            "id": "13"
+          },
+          {
+            "id": "14"
+          },
+          {
+            "id": "15"
+          },
+          {
+            "id": "16"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "45"
+          },
+          {
+            "id": "46"
+          },
+          {
+            "id": "47"
+          },
+          {
+            "id": "48"
+          },
+          {
+            "id": "49"
+          },
+          {
+            "id": "50"
+          },
+          {
+            "id": "51"
+          },
+          {
+            "id": "52"
+          }
+        ]
+      },
+      {
+        "key": "comp-billing",
+        "containerId": "18",
+        "automaticLayout": {
+          "rankDirection": "LeftRight"
+        },
+        "elements": [
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          },
+          {
+            "id": "16"
+          },
+          {
+            "id": "17"
+          },
+          {
+            "id": "19"
+          },
+          {
+            "id": "20"
+          },
+          {
+            "id": "21"
+          },
+          {
+            "id": "22"
+          },
+          {
+            "id": "23"
+          },
+          {
+            "id": "24"
+          },
+          {
+            "id": "25"
+          },
+          {
+            "id": "26"
+          },
+          {
+            "id": "27"
+          }
+        ],
+        "relationships": [
+          {
+            "id": "53"
+          },
+          {
+            "id": "54"
+          },
+          {
+            "id": "55"
+          },
+          {
+            "id": "56"
+          },
+          {
+            "id": "57"
+          },
+          {
+            "id": "58"
+          },
+          {
+            "id": "59"
+          },
+          {
+            "id": "60"
+          },
+          {
+            "id": "61"
+          },
+          {
+            "id": "62"
+          },
+          {
+            "id": "63"
+          },
+          {
+            "id": "64"
+          }
+        ]
+      }
+    ]
+  }
+}

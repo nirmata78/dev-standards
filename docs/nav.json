@@ -53,6 +53,19 @@
           "model_invocable": true
         }
       }
+    },
+    "c4-diagrams": {
+      "manifest": "plugins/c4-diagrams/.claude-plugin/plugin.json",
+      "readme": "plugins/c4-diagrams/README.md",
+      "doc": "docs/plugins/c4-diagrams.md",
+      "summary": "Deterministic C4 architecture-as-code diagrams from one workspace.dsl and views.json grid spec, rendered to publication-grade SVGs in pure Python stdlib with zero runtime dependencies.",
+      "skills": {
+        "c4-diagrams": {
+          "path": "plugins/c4-diagrams/skills/c4-diagrams/SKILL.md",
+          "summary": "Render System Context, Container, Component, and derived overlay C4 diagrams from workspace.dsl and views.json with a 1080p legibility gate.",
+          "model_invocable": true
+        }
+      }
     }
   }
 }

@@ -34,6 +34,15 @@ jobs:
       - name: Check structure and documentation
         run: python3 scripts/check_repo.py
 
+      - name: Run plugin unit tests
+        run: |
+          for dir in plugins/*/tests; do
+            [ -d "$dir" ] || continue
+            echo "::group::${dir}"
+            python3 -m unittest discover -s "$dir" -v
+            echo "::endgroup::"
+          done
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

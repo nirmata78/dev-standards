@@ -1,0 +1,35 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "render_c4_workspace",
+      "description": "Parse a declarative C4 workspace.dsl file in pure Python stdlib (zero runtime dependencies, no Java or Docker) and draw every System Context, Container, Component, and derived overlay view as c4model.com-styled SVGs on explicit grids sized to 1080p slots, emitting .steps.json progressive reveal plans and .meta.json legibility gate checks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dsl": {
+            "type": "string",
+            "description": "Path to the C4 workspace.dsl file."
+          },
+          "out": {
+            "type": "string",
+            "description": "Output directory for .svg, .steps.json, .meta.json, and optional .png files."
+          },
+          "spec": {
+            "type": "string",
+            "description": "Optional views.json path: per exported view a 'grid' (rows of DSL identifiers, '.' = empty), 'box' [w, h], 'slot' (stage|full|composite|split), reveal 'steps'; derived views name their source with 'from' and add overlays: hide, new, breaks, fix, focus, alternate, badges, keep (+ crop), flow, min_px, video:false, legend."
+          },
+          "png": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also render @2x PNG previews via Playwright Chromium."
+          }
+        },
+        "required": [
+          "dsl",
+          "out"
+        ]
+      }
+    }
+  }
+]
